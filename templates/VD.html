@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YT_Downloader</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* BACKGROUND */
+.header-container {
+    margin-top: 10px;
+    width: 100%;
+    min-height: 80vh;
+    background: linear-gradient(180deg, #03a8c9,#e1fbf5f7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-radius:40px ;
+}
+
+/* GLASS CARD */
+.header-content {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 30px 32px rgba(0,0,0,0.1);
+
+    padding: 50px;
+    text-align: center;
+    max-width: 900px;
+    width: 90%;
+}
+
+/* LOGO */
+.logo {
+    position: absolute;
+    top: 20px;
+    left: 30px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #ffffff;
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.logo:hover {
+    transform: scale(1.15);
+}
+
+/* TITLE */
+.header-content h1 {
+    font-size: 5rem;
+    font-weight: 900;
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 10px;
+}
+
+.gradient-text {
+    background: linear-gradient(45deg, #737004, #f5f7dc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gradient-text2 {
+    background: linear-gradient(45deg, #f5f7dc, #012e06);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* TEXT */
+.tagline {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+
+.sub-text {
+    font-size: 1.2rem;
+    margin: 15px 0 30px;
+    font-weight: 600;
+    color:#ffffff
+}
+
+/* INPUT BOX */
+.input-box {
+    position: relative;
+    max-width: 600px; /* Keep this as the constraint */
+    margin: 0 auto;   /* Centers the container horizontally */
+    display: flex;
+    justify-content: center;
+}
+
+/* GLASS INPUT */
+.input-box input {
+    width: 100%;      /* Changed from 800px to 100% */
+    padding: 15px 140px 15px 15px;
+    border-radius: 12px;
+    border: 4px solid #ffffff;
+    outline: none;
+    font-size: 1.3rem;
+    color: #000;
+    background: white;
+    box-shadow: 0 0 20px rgba(25, 28, 234, 0.4);
+    animation: glow 2s infinite alternate;
+    transition: 0.3s;
+}
+
+/* ✨ Shadow animation */
+@keyframes glow {
+    0% {
+        box-shadow: 0 0 8px rgb(6, 170, 234);
+    }
+    100% {
+        box-shadow: 0 0 20px rgba(54, 240, 134, 0.873);
+    }
+}
+
+.input-box input:hover {
+    border: 4px solid rgb(109, 244, 169);
+}
+
+/* BUTTON */
+.input-box button {
+    position: absolute;
+    right: 5px;       /* Changed from -195px to 5px */
+    top: 5px;
+    bottom: 5px;
+    padding: 0 25px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(45deg, #00b894, #00cec9);
+    color: white;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.input-box button i {
+    font-size: 1.3rem;
+}
+.input-box button:hover {
+    transform: scale(1.05);
+    background: linear-gradient(45deg, #00cec9, #00b894);
+}
+
+
+/* Update Progress Container for better visibility */
+.progress-container {
+    display: none; /* Hidden by default */
+    margin-top: 30px;
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Updated Bar Animation */
+.progress-bar-bg {
+    width: 100%;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.progress-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #00cec9, #85f459);
+    transition: width 2s ease-in-out; /* Add this if missing */
+}
+
+/* Indeterminate animation to show "working" */
+.progress-bar-fill.active {
+    animation: loading-shimmer 2s infinite linear;
+    width: 100%;
+}
+
+@keyframes loading-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+
+/* STATUS */
+.status {
+    margin-top: 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #222;
+}
+
+
+
+
+
+
+/* SECTION */
+.section {
+    padding: 80px 20px;
+    text-align: center;
+}
+
+.section h2 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 50px;
+    color: #051d55;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 45px;
+    max-width: 100%;
+}
+
+/* CARD */
+.card {
+    width: 250px;
+    height: 250px;          /* equal width & height */
+    border-radius: 50%;     /* circle */
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    margin: auto;           /* center inside grid */
+
+    /* Glassmorphism */
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 20px 35px rgba(0,0,0,0.08);
+
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+/* ICON */
+.card i {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+/* TEXT */
+.card p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* DEFAULT TEXT */
+.platform p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+
+/* ===== EACH CARD STYLE ===== */
+
+/* 1 → YT Music */
+.platform:nth-child(1) i {
+    color: #18bedf;
+}
+.platform:nth-child(1) p {
+    color: #18bedf;
+}
+.platform:nth-child(1):hover p {
+    color: #18bedf;
+    transform: scale(1.1);
+}
+
+
+/* 2 → YT MP3 */
+.platform:nth-child(2) i {
+    color: #0bd8af;
+}
+.platform:nth-child(2) p {
+    color: #0bd8af;
+}
+.platform:nth-child(2):hover p {
+    color: #0bd8af;
+    letter-spacing: 1px;
+}
+
+
+/* 3 → YT Shorts */
+.platform:nth-child(3) i {
+    color: #f42869;
+}
+.platform:nth-child(3) p {
+    color: #f42869;
+}
+.platform:nth-child(3):hover p {
+    color: #f42869;
+    transform: translateY(-3px);
+}
+
+
+/* 4 → YT Movies */
+.platform:nth-child(4) i {
+    color: #1a31e4;
+}
+.platform:nth-child(4) p {
+    color: #1a31e4;
+}
+.platform:nth-child(4):hover p {
+    color: #1a31e4;
+    text-shadow: 0 0 8px rgba(245,197,24,0.6);
+}
+
+
+/* 5 → YT MP4 */
+.platform:nth-child(5) i {
+    color: #085917;
+}
+.platform:nth-child(5) p {
+    color: #085917;
+}
+.platform:nth-child(5):hover p {
+    color: #085917;
+    transform: scale(1.08);
+}
+
+/* HOVER EFFECT */
+.card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 30px 40px rgba(0,0,0,0.15);
+}
+
+
+/* ICON HOVER */
+.card:hover i {
+    transform: scale(1.2);
+}
+
+
+/* SECTION */
+.advantages-section {
+    margin-top: 10px;
+    padding: 80px 20px;
+    text-align: center;
+    width: 100%;
+    min-height: 80vh;
+    background: linear-gradient(180deg, #f3fbf6,#555df8f7);
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-radius:40px ;
+    
+}
+
+.advantages-section h2 {
+    font-size: 3.2rem;
+    font-weight: 900;
+    margin-bottom: 70px;
+    color: #34223e;
+}
+
+/* GRID */
+.adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* CARD */
+.adv-card {
+    padding: 35px 25px;
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.926);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+
+    transition: 0.3s;
+    text-align: left;
+}
+
+/* ICON */
+.adv-card i {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    color: #00b894;
+}
+
+/* TITLE */
+.adv-card h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #0f172a;
+}
+
+/* TEXT */
+.adv-card p {
+    font-size: 1rem;
+    color: #334155;
+    line-height: 1.6;
+}
+
+/* HOVER */
+.adv-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+}
+
+/* ICON HOVER */
+.adv-card:hover i {
+    transform: scale(1.2);
+}
+
+
+
+
+
+
+/* GRID: 2 per row */
+.how-section {
+    margin-top: 10px;
+    padding: 60px 20px;
+    text-align: center;
+    width:100%;
+    min-height: 80vh;
+    background: linear-gradient(180deg, #ebf3f4,#4fcaeff7);
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-radius:50px ;
+    
+}
+
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 0.5fr);
+    gap: 20px;
+    justify-items: center;
+}
+
+/* CARD */
+.how-card {
+    overflow: hidden;
+    border-radius: 12px;
+    transition: 0.3s;
+    width: 680px;
+    height: 400px;
+}
+
+/* IMAGE */
+.how-card img {
+    width: 600px;
+    height: 350px;
+    border-radius: 12px;
+    transition: 0.4s ease;
+}
+
+/* HOVER EFFECT */
+.how-card:hover img {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+
+
+
+
+
+.faq-container {
+    width: 80%;
+    margin: 80px auto 40px auto; /* pushes above footer */
+    padding: 20px;
+    text-align: center;
+}
+
+.faq-container h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.faq-item {
+    background: #fff;
+    margin: 10px 0;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.faq-question {
+    padding: 15px 20px;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f7f7f7;
+    transition: 0.3s;
+}
+
+.faq-question:hover {
+    background: #eaeaea;
+}
+
+.faq-answer {
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    font-size: 15px;
+    color: #555;
+    transition: max-height 0.4s ease, padding 0.3s ease;
+}
+
+/* Active State */
+.faq-item.active .faq-answer {
+    max-height: 100px;
+    padding: 15px 20px;
+}
+
+
+
+
+
+
+.footer{
+
+background:#010b37;
+
+color:white;
+
+text-align:center;
+
+padding:20px 10%;
+
+}
+
+
+.footer p{
+margin:6px 0;
+color:#ffffff;
+}
+
+.footer-social{
+
+margin-top:15px;
+
+}
+
+.footer-social a{
+
+margin:0 10px;
+
+color:#85f459;
+
+text-decoration:none;
+
+transition:0.3s;
+
+}
+
+.footer-social a i{
+    width:40px;
+    height:40px;
+    background:#0b59f6;
+    color:rgb(249, 249, 249);
+    align-items:center;
+    border-radius:50%;
+    text-decoration:none;
+    font-size:16px;
+}
+.footer-social a i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px; /* Add space between icon and text */
+}
+
+.footer-social a:hover{
+color:white;
+}
+
+.copyright{
+
+margin-top:20px;
+
+font-size:13px;
+
+color:#888;
+
+}
+
+
+
+/* POPUP STYLE */
+.custom-popup {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    padding: 15px 25px;
+    background: #fa5659;
+    color: white;
+    font-weight: 600;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: 0.3s;
+    z-index: 9999;
+}
+
+.custom-popup.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+
+
+
+</head>
+
+<body>
+
+<header class="header-container">
+
+    <!-- LOGO -->
+    <div class="logo">Sudipta</div>
+
+    <div class="header-content">
+        <h1>
+            <span class="gradient-text">YT</span> 
+            <span class="gradient-text2"> Downloader</span>
+        </h1>
+
+        <p class="tagline">Free Online All Video Downloader</p>
+        <p class="sub-text">Download high-quality videos and audio from YouTube instantly</p>
+
+        <form action="/download" method="POST" class="input-box" onsubmit="return validateForm()">
+            <input id="urlInput" name="url" type="text" placeholder="Paste YouTube video link here..." required>
+            <button type="submit">
+                <b><i class="fa-solid fa-download"></i> Download</b>
+            </button>
+        </form>
+        
+
+        <div class="progress-container" id="progressBox">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <p>Processing your video, please wait...</p>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+</header>
+
+
+<!-- supported platforms -->
+<div class="section">
+    <h2>Supported Youtube Formats</h2>
+
+    <div class="grid">
+        <div class="card platform"><i class="fa-regular fa-music"></i><p>YT Music</p></div>
+        <div class="card platform"><i class="fa-regular fa-file-audio"></i><p>YT MP3</p></div>
+        <div class="card platform"><i class="fa-regular fa-fire-flame-curved"></i><p>YT Shorts</p></div>
+        <div class="card platform"><i class="fa-regular fa-video"></i><p>YT Movies</p></div>
+        <div class="card platform"><i class="fa-regular fa-file-video"></i><p>YT MP4</p></div>
+        
+    </div>
+</div>
+
+
+
+<div class="advantages-section">
+    <h2>Our Advantages</h2>
+
+    <div class="adv-grid">
+
+        <div class="adv-card">
+            <i class="fa-solid fa-bolt"></i>
+            <h3>Instant Processing</h3>
+            <p>Powered by yt-dlp, your video links are analyzed instantly with high-speed extraction and minimal delay.</p>
+        </div>
+
+        <div class="adv-card">
+            <i class="fa-solid fa-mobile-screen"></i>
+            <h3>Cross-Device Compatibility</h3>
+            <p>Works smoothly across smartphones, tablets, and desktops without any installation required.</p>
+        </div>
+
+        <div class="adv-card">
+            <i class="fa-solid fa-globe"></i>
+            <h3>Wide Platform Support</h3>
+            <p>yt-dlp enables downloads from YouTube, TikTok, Instagram, Facebook, and hundreds of supported platforms.</p>
+        </div>
+
+        <div class="adv-card">
+            <i class="fa-solid fa-sliders"></i>
+            <h3>Flexible Quality Options</h3>
+            <p>Select video quality from 144p to Full HD and even 4K when available using advanced format selection.</p>
+        </div>
+
+        <div class="adv-card">
+            <i class="fa-solid fa-language"></i>
+            <h3>Multilingual Interface</h3>
+            <p>Accessible in multiple languages for a global audience with simple and intuitive UI.</p>
+        </div>
+
+        <div class="adv-card">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h3>Guaranteed Privacy</h3>
+            <p>All processing is handled securely without storing your data, ensuring complete privacy and safety.</p>
+        </div>
+
+    </div>
+</div>
+
+<div class="section how-section">
+    <h2>How to Use</h2>
+
+    <div class="grid how-grid">
+        <div class="card how-card"><img src="/static/images/step_1-2.png"></div>
+        <div class="card how-card"><img src="/static/images/step_2-2.png"></div>
+        <div class="card how-card"><img src="/static/images/step_3-2.png"></div>
+        <div class="card how-card"><img src="/static/images/step_4-2.png"></div>
+        <div class="card how-card"><img src="/static/images/step_5-2.png"></div>
+        <div class="card how-card"><img src="/static/images/step_6-2.png"></div>
+    </div>
+</div>
+
+
+
+
+
+<div class="faq-container">
+    <h2>FAQ</h2>
+
+    <div class="faq-item">
+        <div class="faq-question">Is it free? <span>+</span></div>
+        <div class="faq-answer">Yes, completely free.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question">HD supported? <span>+</span></div>
+        <div class="faq-answer">Yes, HD quality downloads are supported.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question">Is YT to MP3 conversion legal? <span>+</span></div>
+        <div class="faq-answer">It depends on usage. Downloading copyrighted content without permission may violate YouTube policies.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question">What audio quality can I get? <span>+</span></div>
+        <div class="faq-answer">You can download audio in high quality, typically up to 320kbps.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question">How long does conversion take? <span>+</span></div>
+        <div class="faq-answer">Usually a few seconds to a minute depending on video length and server speed.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question">Is there a maximum video length? <span>+</span></div>
+        <div class="faq-answer">Yes, very long videos may have limits depending on system performance.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question">Can I search videos using keywords? <span>+</span></div>
+        <div class="faq-answer">Yes, you can search YouTube videos directly using keywords.</div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+<footer class="footer" id = "Contact" >
+
+    
+    <p>Email: sudiptajana11111@email.com</p>
+    
+    <p>Mobile: +91 8436685689</p>
+    
+    <p>Location: Kolkata, India</p>
+    
+    <div class="footer-social">
+    
+    <a href="#"><i class="fab fa-github"></i> GitHub</a>
+    <a href="#"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+    <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
+    
+    </div>
+    
+    <p class="copyright">
+    © 2026 Sudipta Jana | All Rights Reserved
+    </p>
+    
+</footer>
+
+
+
+<script>
+    /* --- 1. FAQ ACCORDION LOGIC --- */
+    const faqItems = document.querySelectorAll(".faq-item");
+    
+    faqItems.forEach(item => {
+        item.querySelector(".faq-question").addEventListener("click", () => {
+            item.classList.toggle("active");
+        });
+    });
+    
+    
+    /* --- 2. FORM VALIDATION & PROGRESS BAR LOGIC --- */
+    function validateForm(event) {
+        const input = document.getElementById("urlInput");
+        const url = input.value.trim();
+    
+        const button = document.querySelector(".input-box button");
+        const progressBox = document.getElementById("progressBox");
+        const progressFill = document.getElementById("progressFill");
+    
+        // ✅ Only YouTube URL validation
+        const pattern = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\//;
+    
+        if (!url || !pattern.test(url)) {
+            showPopup("Please Enter Valid Url");
+            input.value = "";
+            input.focus();
+            return false;
+        }
+    
+        // ✅ SHOW PROGRESS BAR
+        progressBox.style.display = "block";
+        progressFill.style.width = "100%";
+        progressFill.classList.add("active");
+    
+        // ✅ DISABLE BUTTON
+        button.disabled = true;
+        button.style.opacity = "0.6";
+        button.style.cursor = "not-allowed";
+    
+        return true;
+    }
+    
+    
+    /* --- 3. POPUP NOTIFICATION SYSTEM --- */
+    function showPopup(message) {
+        const oldPopup = document.querySelector(".custom-popup");
+        if (oldPopup) oldPopup.remove();
+    
+        const popup = document.createElement("div");
+        popup.className = "custom-popup";
+        popup.innerText = message;
+    
+        document.body.appendChild(popup);
+    
+        setTimeout(() => popup.classList.add("show"), 10);
+    
+        setTimeout(() => {
+            popup.classList.remove("show");
+            setTimeout(() => popup.remove(), 300);
+        }, 3000);
+    }
+    
+    
+    /* --- 4. RESET PAGE ON BACK BUTTON (BFCache) --- */
+    function resetHomePage() {
+        const input = document.getElementById("urlInput");
+        const progressBox = document.getElementById("progressBox");
+        const progressFill = document.getElementById("progressFill");
+        const button = document.querySelector(".input-box button");
+    
+        if (input) input.value = "";
+    
+        if (progressBox) progressBox.style.display = "none";
+    
+        if (progressFill) {
+            progressFill.classList.remove("active");
+            progressFill.style.width = "0%";
+        }
+    
+        if (button) {
+            button.disabled = false;
+            button.style.opacity = "1";
+            button.style.cursor = "pointer";
+        }
+    }
+    
+    
+    window.addEventListener("pageshow", function () {
+        resetHomePage();
+    });
+    </script>
+
+</body>
+</html>
